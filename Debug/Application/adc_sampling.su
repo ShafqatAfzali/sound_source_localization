@@ -1,0 +1,3 @@
+../Application/adc_sampling.c:6:6:ADC_INIT	8	static
+../Application/adc_sampling.c:11:1:HAL_ADC_ConvCpltCallback	16	static
+../Application/adc_sampling.c:16:1:HAL_ADC_IRQHandler	16	static

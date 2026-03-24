@@ -1,3 +1,4 @@
-../Application/adc_sampling.c:17:6:HAL_ADC_ConvCpltCallback	2
-../Application/adc_sampling.c:24:6:FIR_filter	3
-../Application/adc_sampling.c:50:6:ADC_INIT	1
+../Application/adc_sampling.c:47:6:HAL_ADC_ConvCpltCallback	2
+../Application/adc_sampling.c:54:6:main_thread	4
+../Application/adc_sampling.c:134:6:led_visual_thread	12
+../Application/adc_sampling.c:190:6:ADC_INIT	1

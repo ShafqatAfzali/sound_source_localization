@@ -1,0 +1,2 @@
+../Application/led_visual.c:8:6:led_visual_thread	16	static
+../Application/led_visual.c:65:6:led_visual_INIT	48	static

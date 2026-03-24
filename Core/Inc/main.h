@@ -61,14 +61,20 @@ void Error_Handler(void);
 #define B1_GPIO_Port GPIOC
 #define USART_TX_Pin GPIO_PIN_2
 #define USART_TX_GPIO_Port GPIOA
-#define Test_LED_Pin GPIO_PIN_5
-#define Test_LED_GPIO_Port GPIOA
+#define LED_4_Pin GPIO_PIN_7
+#define LED_4_GPIO_Port GPIOA
+#define LED_2_Pin GPIO_PIN_7
+#define LED_2_GPIO_Port GPIOC
+#define LED_1_Pin GPIO_PIN_9
+#define LED_1_GPIO_Port GPIOA
 #define TMS_Pin GPIO_PIN_13
 #define TMS_GPIO_Port GPIOA
 #define TCK_Pin GPIO_PIN_14
 #define TCK_GPIO_Port GPIOA
 #define SWO_Pin GPIO_PIN_3
 #define SWO_GPIO_Port GPIOB
+#define LED_3_Pin GPIO_PIN_6
+#define LED_3_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 

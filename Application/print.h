@@ -1,5 +1,5 @@
-#ifndef _PRINT_
-#define _PRINT_
+#ifndef print_
+#define print_
 
 void print(char *str, ...);
 

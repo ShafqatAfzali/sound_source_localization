@@ -1,5 +1,5 @@
-#ifndef _MYAPP_
-#define _MYAPP_
+#ifndef my_app
+#define my_app
 
 void myapp();
 

@@ -1,12 +1,13 @@
+#include <dsp.h>
 #include "my_cc.h"
 #include "arm_math.h"
-#include "adc_sampling.h"
 #include "print.h"
 #include <stdlib.h>
 
 
 
 float32_t tt_av_shift[2*xx_length]={0};
+//float32_t tt_av_shift[2]={0};
 
 
 //returnerer tids shifte mellom signalene (delta_t) basert på enkel kryss korrelasjon
@@ -67,6 +68,7 @@ float32_t find_angle(float32_t tidsforsyv){
     if(cos_theta < -1.0f) {
     	cos_theta=-1.0f;
     }
+
 
 	float32_t angle_rad = acosf(cos_theta);
 

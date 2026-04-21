@@ -1,0 +1,4 @@
+../Application/led.c:11:6:LED_thread	16	static
+../Application/led.c:69:6:LED_INIT	48	static
+../Application/led.c:83:20:get_led_mesg_queue_id	4	static
+../Application/led.c:87:18:get_led_flag_id	4	static

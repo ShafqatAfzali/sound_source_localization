@@ -5,22 +5,25 @@
 
 # Add inputs and outputs from these tool invocations to the build variables 
 C_SRCS += \
-../Application/adc_sampling.c \
+../Application/dsp.c \
 ../Application/gcc_phat.c \
+../Application/led.c \
 ../Application/my_cc.c \
 ../Application/myapp.c \
 ../Application/print.c 
 
 OBJS += \
-./Application/adc_sampling.o \
+./Application/dsp.o \
 ./Application/gcc_phat.o \
+./Application/led.o \
 ./Application/my_cc.o \
 ./Application/myapp.o \
 ./Application/print.o 
 
 C_DEPS += \
-./Application/adc_sampling.d \
+./Application/dsp.d \
 ./Application/gcc_phat.d \
+./Application/led.d \
 ./Application/my_cc.d \
 ./Application/myapp.d \
 ./Application/print.d 
@@ -33,7 +36,7 @@ Application/%.o Application/%.su Application/%.cyclo: ../Application/%.c Applica
 clean: clean-Application
 
 clean-Application:
-	-$(RM) ./Application/adc_sampling.cyclo ./Application/adc_sampling.d ./Application/adc_sampling.o ./Application/adc_sampling.su ./Application/gcc_phat.cyclo ./Application/gcc_phat.d ./Application/gcc_phat.o ./Application/gcc_phat.su ./Application/my_cc.cyclo ./Application/my_cc.d ./Application/my_cc.o ./Application/my_cc.su ./Application/myapp.cyclo ./Application/myapp.d ./Application/myapp.o ./Application/myapp.su ./Application/print.cyclo ./Application/print.d ./Application/print.o ./Application/print.su
+	-$(RM) ./Application/dsp.cyclo ./Application/dsp.d ./Application/dsp.o ./Application/dsp.su ./Application/gcc_phat.cyclo ./Application/gcc_phat.d ./Application/gcc_phat.o ./Application/gcc_phat.su ./Application/led.cyclo ./Application/led.d ./Application/led.o ./Application/led.su ./Application/my_cc.cyclo ./Application/my_cc.d ./Application/my_cc.o ./Application/my_cc.su ./Application/myapp.cyclo ./Application/myapp.d ./Application/myapp.o ./Application/myapp.su ./Application/print.cyclo ./Application/print.d ./Application/print.o ./Application/print.su
 
 .PHONY: clean-Application
 

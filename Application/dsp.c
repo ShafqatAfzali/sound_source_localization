@@ -1,4 +1,4 @@
-#include "adc_sampling.h"
+#include <dsp.h>
 #include "adc.h"
 #include "dac.h"
 #include "print.h"
@@ -12,7 +12,7 @@
 #include "fir_coeffs_180k.h"
 #include "fir_coeffs_360k.h"
 #include "fir_coeffs_450k.h"
-
+#include "led.h"
 //#include "gcc_phat.h"
 
 
@@ -33,9 +33,6 @@ arm_fir_instance_f32 lp_filter1;
 arm_fir_instance_f32 lp_filter2;
 osEventFlagsId_t dma_flag;
 osEventFlagsId_t filter_flag;
-osMessageQueueId_t angle_queue_id;
-
-
 
 
 //#define DAC_BUFFER_SIZE xx_length  // Use same size as ADC
@@ -51,20 +48,27 @@ void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef* hadc){
 }
 
 
-void main_thread(){
+void DSP_thread(){
 	HAL_TIM_Base_Start(&htim2);
 	HAL_ADC_Start_DMA(&hadc1, xx1, xx_length);
 	HAL_ADC_Start_DMA(&hadc2, xx2, xx_length);
 
 	while(1){
+	    //print("in thread 1\n");
+
 		osEventFlagsWait(dma_flag, 0x01, osFlagsWaitAny, osWaitForever);
-		//normaliserer her slik at 1.65V=0
+
+	    //print("in thread 2\n");
+
+		//normaliserer her slik at ~1.65V=0
 		//ps 2^12 (12bit adc)/2=2048
 		for(int i=0;i<xx_length;i++){
 			//xx1*VREF/2^12
 			xx1_conv[i] = ((float32_t)xx1[i] - 2048.0f) / 2048.0f;
 			xx2_conv[i] = ((float32_t)xx2[i] - 2048.0f) / 2048.0f;
 		}
+
+	    //print("in thread 3\n");
 
 
 		//tar vekk DC verdier i signalet siden ingen høypass filter
@@ -83,18 +87,36 @@ void main_thread(){
 			xx2_conv[i] -= mean2;
 		}
 
+	    //print("in thread 4\n");
+
 
 
 		arm_fir_f32(&lp_filter1, xx1_conv, yy1, xx_length);
 		arm_fir_f32(&lp_filter2, xx2_conv, yy2, xx_length);
 
+	    //print("in thread 5\n");
+
 		float32_t delta_t=kryss_korrelasjon_dt(yy1, yy2);
 		//float32_t delta_t=gcc_phat(yy1, yy2);
 		float32_t vinkel=find_angle(delta_t);
-		osMessageQueuePut(angle_queue_id, &vinkel, 0, 0);
+
+	    //print("in thread 6\n");
+
+		osMessageQueuePut(get_led_mesg_queue_id(), &vinkel, 0, 0);
+	    //print("in thread 7\n");
+
+		//for kryss korrelasjon adder 5ms delay
+		//osDelay(5);¨
+		osDelay(10);
+	    //print("in thread 8\n");
+
+		//osEventFlagsWait(get_led_flag_id(), 0x04, osFlagsWaitAny, osWaitForever);
+
 		HAL_ADC_Start_DMA(&hadc1, xx1, xx_length);
 		HAL_ADC_Start_DMA(&hadc2, xx2, xx_length);
-		//osDelay(1000);
+	    //print("in thread 9\n");
+
+		//osDelay(40);
 
 		/* Convert to int16 */
 		/*
@@ -130,79 +152,16 @@ void main_thread(){
 }
 
 
-
-void led_visual_thread(){
-
-	float32_t my_angle;
-	while(1){
-
-		if(osMessageQueueGet(angle_queue_id, &my_angle, NULL, osWaitForever) == osOK){
-			print("angle: %.3f\n",my_angle);
-
-			if(my_angle>=0.0f && my_angle<=45.0f){
-
-				HAL_GPIO_WritePin(LED_1_GPIO_Port, LED_1_Pin, 1);
-				HAL_GPIO_WritePin(LED_2_GPIO_Port, LED_2_Pin, 0);
-				HAL_GPIO_WritePin(LED_3_GPIO_Port, LED_3_Pin, 0);
-				HAL_GPIO_WritePin(LED_4_GPIO_Port, LED_4_Pin, 0);
-
-
-			} else if(my_angle>45.0f && my_angle<84.0f){
-
-				HAL_GPIO_WritePin(LED_1_GPIO_Port, LED_1_Pin, 0);
-				HAL_GPIO_WritePin(LED_2_GPIO_Port, LED_2_Pin, 1);
-				HAL_GPIO_WritePin(LED_3_GPIO_Port, LED_3_Pin, 0);
-				HAL_GPIO_WritePin(LED_4_GPIO_Port, LED_4_Pin, 0);
-
-			} else if(my_angle>=84.0f && my_angle<=100.0f){
-
-				HAL_GPIO_WritePin(LED_1_GPIO_Port, LED_1_Pin, 0);
-				HAL_GPIO_WritePin(LED_2_GPIO_Port, LED_2_Pin, 1);
-				HAL_GPIO_WritePin(LED_3_GPIO_Port, LED_3_Pin, 1);
-				HAL_GPIO_WritePin(LED_4_GPIO_Port, LED_4_Pin, 0);
-
-			} else if(my_angle>100.0f && my_angle<=135.0f){
-
-				HAL_GPIO_WritePin(LED_1_GPIO_Port, LED_1_Pin, 0);
-				HAL_GPIO_WritePin(LED_2_GPIO_Port, LED_2_Pin, 0);
-				HAL_GPIO_WritePin(LED_3_GPIO_Port, LED_3_Pin, 1);
-				HAL_GPIO_WritePin(LED_4_GPIO_Port, LED_4_Pin, 0);
-
-			} else if(my_angle>135.0f && my_angle<=190.0f){
-
-				HAL_GPIO_WritePin(LED_1_GPIO_Port, LED_1_Pin, 0);
-				HAL_GPIO_WritePin(LED_2_GPIO_Port, LED_2_Pin, 0);
-				HAL_GPIO_WritePin(LED_3_GPIO_Port, LED_3_Pin, 0);
-				HAL_GPIO_WritePin(LED_4_GPIO_Port, LED_4_Pin, 1);
-
-			}
-
-
-		}
-
-		//osDelay(1000);
-	}
-}
-
-
-
-
-void ADC_INIT(){
+void DSP_INIT(){
 
 	dma_flag = osEventFlagsNew(NULL);
-	arm_fir_init_f32(&lp_filter1, hn_length, fir_coeffs_f32_450k, internal_buff1, xx_length);
-	arm_fir_init_f32(&lp_filter2, hn_length, fir_coeffs_f32_450k, internal_buff2, xx_length);
+	arm_fir_init_f32(&lp_filter1, hn_length, fir_coeffs_f32_180k, internal_buff1, xx_length);
+	arm_fir_init_f32(&lp_filter2, hn_length, fir_coeffs_f32_180k, internal_buff2, xx_length);
 
 	//arm_rfft_fast_init_f32(&fft_instance, (2*xx_length));
 
-	osThreadAttr_t led_attr = {.name = "led_thread", .priority = osPriorityNormal, .stack_size = 1024};
-	osThreadNew(led_visual_thread, NULL, &led_attr);
-
-	osThreadAttr_t main_attr = {.name = "main_thread", .priority = osPriorityHigh, .stack_size = 1024 };
-	osThreadNew(main_thread, NULL, &main_attr);
-
-	angle_queue_id = osMessageQueueNew(32, sizeof(float32_t), NULL);
-
+	osThreadAttr_t main_attr = {.name = "main_thread", .priority = osPriorityHigh, .stack_size = 8192 };
+	osThreadNew(DSP_thread, NULL, &main_attr);
 
     //HAL_DAC_Start_DMA(&hdac, DAC_CHANNEL_1, (uint32_t*)dac1_buffer, xx_length, DAC_ALIGN_12B_R);
 }

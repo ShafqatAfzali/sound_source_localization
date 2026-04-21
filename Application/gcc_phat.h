@@ -1,9 +1,8 @@
-/*
-#ifndef GCC_PHAT_H
+/*#ifndef GCC_PHAT_H
 #define GCC_PHAT_H
 
 #include "arm_math.h"
-#include "adc_sampling.h"
+#include "dsp.h"
 
 
 extern arm_rfft_fast_instance_f32 fft_instance;
